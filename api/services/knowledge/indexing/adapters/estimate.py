@@ -17,7 +17,6 @@ from core.model_manager import ModelInstance, ModelManager
 from core.plugin.impl.exc import PluginDaemonClientSideError
 from core.rag.index_processor.constant.index_type import IndexTechniqueType
 from core.rag.index_processor.index_processor import IndexProcessorFactory
-from core.rag.index_processor.index_processor_base import SummaryIndexSettingDict
 from enums import DeploymentEdition
 from extensions.ext_storage import storage
 from graphon.model_runtime.entities.model_entities import ModelType
@@ -32,6 +31,7 @@ from services.extraction.images import ExtractionImageWriter
 from services.extraction.processor import ExtractProcessor, WebsitePageReader
 from services.file_service import FileService
 from services.knowledge.entities.resource_scope import DatasetRef
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 from services.knowledge.indexing.estimate import (
     IndexingEstimateExecutionError,
     IndexingEstimateProviderUnavailableError,

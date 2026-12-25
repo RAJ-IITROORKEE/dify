@@ -6,7 +6,7 @@ import os
 import re
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
-from typing import TYPE_CHECKING, Any, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote, urlparse
 
 import httpx
@@ -32,6 +32,7 @@ from models.dataset import Document as DatasetDocument
 from models.model import UploadFile
 from services.entities.upload_file import FileUploadActor, UploadFileRecord
 from services.file_service import UploadFileCreator
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 
 if TYPE_CHECKING:
     from core.model_manager import ModelInstance
@@ -39,13 +40,6 @@ if TYPE_CHECKING:
 
 
 type LoadVectorFactory = Callable[[Dataset, Session], Vector]
-
-
-class SummaryIndexSettingDict(TypedDict):
-    enable: bool
-    model_name: NotRequired[str]
-    model_provider_name: NotRequired[str]
-    summary_prompt: NotRequired[str]
 
 
 class BaseIndexProcessor(ABC):

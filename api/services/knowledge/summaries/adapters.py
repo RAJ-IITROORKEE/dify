@@ -19,7 +19,6 @@ from core.model_manager import ModelManager
 from core.rag.datasource.vdb.vector_factory import Vector
 from core.rag.index_processor.constant.doc_type import DocType
 from core.rag.index_processor.constant.index_type import IndexTechniqueType
-from core.rag.index_processor.index_processor_base import SummaryIndexSettingDict
 from core.rag.models.document import Document
 from graphon.model_runtime.entities.llm_entities import LLMUsage
 from graphon.model_runtime.entities.model_entities import ModelType
@@ -31,6 +30,7 @@ from models.enums import SummaryStatus
 from repositories.knowledge.segment_query_repository import get_segment_document, get_segments_for_document
 from repositories.knowledge.summary_repository import SQLAlchemySummaryRepository, get_documents_summary_index_status
 from services.knowledge.entities.resource_scope import DatasetRef
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 from services.knowledge.summaries.application import SummaryIndexService, SummaryVectorInput, SummaryVectorResult
 
 logger = logging.getLogger(__name__)

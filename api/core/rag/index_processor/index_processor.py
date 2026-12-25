@@ -11,12 +11,13 @@ from sqlalchemy.orm import Session
 
 from core.db.session_factory import session_factory
 from core.rag.index_processor.constant.index_type import IndexStructureType, IndexTechniqueType
-from core.rag.index_processor.index_processor_base import BaseIndexProcessor, LoadVectorFactory, SummaryIndexSettingDict
+from core.rag.index_processor.index_processor_base import BaseIndexProcessor, LoadVectorFactory
 from core.workflow.nodes.knowledge_index.exc import KnowledgeIndexNodeError
 from core.workflow.nodes.knowledge_index.protocols import IndexingResultDict, Preview, PreviewItem, QaPreview
 from models.dataset import Dataset, Document, DocumentSegment
 from models.enums import IndexingStatus, SegmentStatus
 from services.file_service import UploadFileCreator
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 from services.vector_space_admission_service import VectorSpaceAdmissionService
 
 from .processor.paragraph_index_processor import ParagraphIndexProcessor

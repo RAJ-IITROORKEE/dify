@@ -16,7 +16,6 @@ from core.errors.error import LLMBadRequestError, ProviderTokenNotInitError
 from core.model_context import get_credit_usage_metadata
 from core.model_manager import ModelManager
 from core.rag.index_processor.constant.index_type import IndexStructureType, IndexTechniqueType
-from core.rag.index_processor.index_processor_base import SummaryIndexSettingDict
 from core.rag.index_processor.processor.paragraph_index_processor import ParagraphIndexProcessor
 from core.rag.models.document import ChildDocument
 from core.rag.models.document import Document as IndexDocument
@@ -45,6 +44,7 @@ from repositories.workspace.workspace_repository import WorkspaceRepository
 from services.knowledge.dataset_access import DatasetAccessService
 from services.knowledge.entities.resource_scope import DatasetRef, SegmentRef
 from services.knowledge.entities.segments import ChildChunkUpdateArgs
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 from services.knowledge.segments.adapters import (
     CelerySegmentBatchImportDispatcher,
     ModelManagerSegmentGuard,

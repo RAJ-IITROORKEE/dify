@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from core.app.entities.app_invoke_entities import InvokeFrom, UserFrom
 from core.rag.index_processor.constant.index_type import IndexStructureType, IndexTechniqueType
-from core.rag.index_processor.index_processor_base import SummaryIndexSettingDict
 from core.rag.models.document import GeneralChunk, MultimodalGeneralStructureChunk
 from core.workflow.nodes.knowledge_index.entities import KnowledgeIndexNodeData
 from core.workflow.nodes.knowledge_index.exc import KnowledgeIndexNodeError
@@ -24,6 +23,7 @@ from core.workflow.system_variables import SystemVariableKey, build_system_varia
 from graphon.enums import WorkflowNodeExecutionStatus
 from graphon.runtime import InitParams, RuntimeState, VariablePool
 from graphon.variables.segments import StringSegment
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 from tests.workflow_test_utils import build_test_graph_init_params
 
 type _ChunkPayload = Mapping[str, list[dict[str, str | None]]]

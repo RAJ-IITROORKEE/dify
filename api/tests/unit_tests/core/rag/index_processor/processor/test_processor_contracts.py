@@ -14,12 +14,12 @@ from core.app.apps.exc import ModerationInvocationError
 from core.db.session_factory import session_factory
 from core.entities.knowledge_entities import PreviewDetail
 from core.model_manager import ModelManager
-from core.rag.index_processor.index_processor_base import SummaryIndexSettingDict
 from core.rag.index_processor.processor.paragraph_index_processor import ParagraphIndexProcessor
 from core.rag.index_processor.processor.parent_child_index_processor import ParentChildIndexProcessor
 from core.rag.index_processor.processor.qa_index_processor import QAIndexProcessor
 from core.rag.models.document import Document
 from graphon.model_runtime.entities.llm_entities import LLMUsage
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 from services.moderation_service import ModerationPhase
 from tests.helpers.unit.core.model_fixtures import make_model_config
 from tests.helpers.unit.core.model_moderation_fixtures import make_failing_moderated_model, make_moderated_manager

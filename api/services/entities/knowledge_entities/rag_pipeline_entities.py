@@ -4,10 +4,10 @@ from typing import Any, Literal, NamedTuple, Self
 from pydantic import BaseModel, Field, field_validator
 
 from core.rag.index_processor.constant.index_type import IndexTechniqueType
-from core.rag.index_processor.index_processor_base import SummaryIndexSettingDict
 from core.rag.retrieval.retrieval_methods import RetrievalMethod
 from services.knowledge.entities.metadata import MetadataFilteringCondition
 from services.knowledge.entities.retrieval_settings import KeywordSetting, VectorSetting
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 
 CURRENT_DSL_VERSION = "0.1.0"
 

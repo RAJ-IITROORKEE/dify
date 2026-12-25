@@ -27,7 +27,6 @@ from core.rag.datasource.vdb.vector_factory import Vector
 from core.rag.embedding.token_counter import calculate_segment_token_counts
 from core.rag.index_processor.constant.index_type import IndexStructureType, IndexTechniqueType
 from core.rag.index_processor.index_processor import IndexProcessorFactory
-from core.rag.index_processor.index_processor_base import SummaryIndexSettingDict
 from core.rag.models.document import Document
 from extensions.application_services.data_sources import (
     build_data_source_credentials,
@@ -54,6 +53,7 @@ from services.file_scan import FileScanBlockedError, FileScanService, ScanScope
 from services.file_scan.entities import SCOPE_DATASET
 from services.file_service import FileService
 from services.knowledge.entities.resource_scope import DocumentRef
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 from services.knowledge.indexing.adapters.cleanup import delete_index_entries
 from services.knowledge.indexing.adapters.redis_lock import RedisKnowledgeIndexingLock
 from services.knowledge.indexing.adapters.sources import (

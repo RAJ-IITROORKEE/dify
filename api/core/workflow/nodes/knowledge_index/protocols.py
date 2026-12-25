@@ -4,7 +4,7 @@ from typing import Any, Protocol, TypedDict, runtime_checkable
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from core.rag.index_processor.index_processor_base import SummaryIndexSettingDict
+from services.knowledge.entities.summary_index import SummaryIndexSettingDict
 
 SUMMARY_INDEX_SERVICE_CONTEXT_KEY = "_dify_summary_index_service"
 
