@@ -1,6 +1,8 @@
 import json
 import logging
 import time
+from collections.abc import Iterator, Sequence
+from itertools import islice
 from typing import Any
 
 import click
@@ -33,6 +35,7 @@ logger = logging.getLogger(__name__)
 
 
 _DICT_ADAPTER: TypeAdapter[dict[str, Any]] = TypeAdapter(dict[str, Any])
+_AUTO_UPGRADE_CANDIDATE_PAGE_SIZE = 1000
 
 
 @click.command("setup-system-tool-oauth-client", help="Setup system tool oauth client.")
@@ -428,13 +431,38 @@ def _candidate_auto_upgrade_strategy_tenant_ids_stmt(limit: int | None = None):
 
 
 def _count_auto_upgrade_strategy_tenant_ids(limit: int | None) -> int:
+    """Count the candidate tenants, at most ``limit`` when it is given.
+
+    Pre: the session factory is configured. Post: nothing is written and the session is closed.
+    """
     candidate_stmt = _candidate_auto_upgrade_strategy_tenant_ids_stmt(limit).subquery()
-    return db.session.scalar(select(func.count()).select_from(candidate_stmt)) or 0
+    with session_factory.create_session() as session:
+        return session.scalar(select(func.count()).select_from(candidate_stmt)) or 0
 
 
-def _iter_auto_upgrade_strategy_tenant_ids(limit: int | None):
-    stmt = _candidate_auto_upgrade_strategy_tenant_ids_stmt(limit).execution_options(yield_per=1000)
-    yield from db.session.scalars(stmt)
+def _read_auto_upgrade_strategy_tenant_ids(after_tenant_id: str | None) -> Sequence[str]:
+    """Read the page of candidate tenant IDs that follows ``after_tenant_id``, or the first page for ``None``.
+
+    Pre: the session factory is configured. Post: the IDs are loaded in ascending order and the session is
+    closed. An empty page means no candidate is left.
+    """
+    stmt = _candidate_auto_upgrade_strategy_tenant_ids_stmt(_AUTO_UPGRADE_CANDIDATE_PAGE_SIZE)
+    if after_tenant_id is not None:
+        stmt = stmt.where(TenantPluginAutoUpgradeStrategy.tenant_id > after_tenant_id)
+    with session_factory.create_session() as session:
+        return session.scalars(stmt).all()
+
+
+def _iter_auto_upgrade_strategy_tenant_ids() -> Iterator[str]:
+    """Yield each candidate tenant ID once, in ascending order.
+
+    Pre: the session factory is configured. Post: no session of this scan is open while the caller handles
+    an ID. The backfill commits after every tenant, and PostgreSQL ends an open cursor on commit.
+    """
+    page = _read_auto_upgrade_strategy_tenant_ids(None)
+    while page:
+        yield from page
+        page = _read_auto_upgrade_strategy_tenant_ids(page[-1])
 
 
 @click.command(
@@ -458,6 +486,9 @@ def backfill_plugin_auto_upgrade(
     strategies become latest for model plugins and fix-only for all other categories.
     Tenants with include/exclude plugin IDs are split
     by installed plugin category using plugin daemon metadata.
+
+    Pre: the session factory is configured. Post: each visited tenant is committed in its own
+    session. A tenant that fails is rolled back and reported, and the others are still processed.
     """
     start_at = time.perf_counter()
     candidate_count = len(tenant_id) if tenant_id else _count_auto_upgrade_strategy_tenant_ids(limit)
@@ -468,7 +499,7 @@ def backfill_plugin_auto_upgrade(
         click.echo(click.style(f"Dry run completed. elapsed={elapsed:.2f}s", fg="green"))
         return
 
-    tenant_ids = list(tenant_id) if tenant_id else _iter_auto_upgrade_strategy_tenant_ids(limit)
+    tenant_ids = list(tenant_id) if tenant_id else islice(_iter_auto_upgrade_strategy_tenant_ids(), limit)
 
     backfilled_count = 0
     created_count = 0
@@ -477,10 +508,8 @@ def backfill_plugin_auto_upgrade(
     failed_count = 0
     for index, current_tenant_id in enumerate(tenant_ids, start=1):
         try:
-            result = PluginAutoUpgradeService.backfill_strategy_categories(
-                current_tenant_id,
-                session=db.session(),
-            )
+            with session_factory.create_session() as session:
+                result = PluginAutoUpgradeService.backfill_strategy_categories(current_tenant_id, session=session)
         except Exception as e:
             failed_count += 1
             click.echo(click.style(f"Failed tenant {current_tenant_id}: {str(e)}", fg="red"))
